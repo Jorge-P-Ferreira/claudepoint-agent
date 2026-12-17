@@ -17,6 +17,8 @@ from typing import Any
 
 from claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, HookMatcher, SystemMessage
 
+from . import claude_dirs
+
 CanUseToolFn = Callable[[str, dict[str, Any], Any], Awaitable[Any]]
 
 
@@ -35,6 +37,7 @@ class ClaudeSession:
     ) -> None:
         options = ClaudeAgentOptions(
             cwd=cwd,
+            env=claude_dirs.session_env(cwd),
             permission_mode=mode,  # type: ignore[arg-type]
             resume=resume,
             hooks={"PreToolUse": [pre_tool_use_hook]} if pre_tool_use_hook is not None else None,

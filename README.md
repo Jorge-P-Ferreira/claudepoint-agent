@@ -59,6 +59,22 @@ project_roots    = ["~/Projects"]
 default_mode     = "default"        # default | plan | acceptEdits | bypassPermissions
 ```
 
+### More than one Claude account
+
+Optional. To pick the Claude login per folder, create `claude_dirs.toml` next to
+`config.toml` (pairing and unpairing leave it alone):
+
+```toml
+default = "~/.claude-personal"     # CLAUDE_CONFIG_DIR for every session...
+
+[paths]
+"~/Projects/Work" = ""             # ...except in here: "" = Claude Code's standard location
+```
+
+The deepest matching folder wins, and edits apply to the next session. If the file is
+broken or a config folder is missing, the session fails with an error rather than using
+another account.
+
 Logs: `~/Library/Logs/claude-telegram-agent.log` (macOS),
 `~/.local/state/claude-telegram-agent/agent.log` (Linux),
 `%LOCALAPPDATA%\claude-telegram-agent\agent.log` (Windows).
@@ -91,6 +107,7 @@ claude_telegram_agent/
 ├── projects.py         project discovery + the allowlist check
 ├── session_manager.py  session lifecycle, resume
 ├── claude_session.py   ClaudeSDKClient wrapper
+├── claude_dirs.py      which Claude account a session uses, per folder
 ├── permissions.py      PreToolUse defer hook -> decision_request
 └── events.py           SDK stream messages -> event frames
 scripts/                bootstrap.sh / bootstrap.ps1 (one-paste install), dev helpers
