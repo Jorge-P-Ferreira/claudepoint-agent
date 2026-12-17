@@ -46,12 +46,18 @@ def _summarize(value: Any, limit: int = _SUMMARY_LIMIT) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
-def _content_frames(content: Any, state: dict[str, Any]) -> list[dict[str, Any]]:
+def _content_frames(
+    content: Any, state: dict[str, Any], from_user: bool = False
+) -> list[dict[str, Any]]:
     if not isinstance(content, list):
         return []  # a plain string is an echoed prompt, not new output
     frames: list[dict[str, Any]] = []
     for block in content:
         if isinstance(block, TextBlock):
+            if from_user:
+                # Text on the user side is context fed to Claude (e.g. a loaded Skill's
+                # whole SKILL.md), never Claude's reply — don't post it to the chat.
+                continue
             frames.append(
                 {
                     "type": "assistant_text",
@@ -122,7 +128,7 @@ def to_frames(sdk_message: Any, session_id: str) -> list[dict[str, Any]]:
         return frames
 
     if isinstance(sdk_message, UserMessage):
-        return _content_frames(sdk_message.content, state)
+        return _content_frames(sdk_message.content, state, from_user=True)
 
     if isinstance(sdk_message, ResultMessage):
         frame = {

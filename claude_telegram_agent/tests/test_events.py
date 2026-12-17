@@ -124,6 +124,28 @@ def test_tool_result_from_user_message() -> None:
     ]
 
 
+def test_user_side_text_block_is_not_posted() -> None:
+    # A loaded Skill's SKILL.md arrives as user-side text next to its tool result.
+    sid = _session_id()
+    message = UserMessage(
+        content=[
+            ToolResultBlock(tool_use_id="tu1", content="Launching skill", is_error=False),
+            TextBlock(text="# claude-api\n\n(a very long skill document)"),
+        ]
+    )
+
+    frames = events.to_frames(message, sid)
+
+    assert frames == [
+        {
+            "type": "tool_result",
+            "tool_use_id": "tu1",
+            "ok": True,
+            "output_summary": "Launching skill",
+        }
+    ]
+
+
 def test_plain_string_user_message_is_ignored() -> None:
     sid = _session_id()
     message = UserMessage(content="just the echoed prompt")
